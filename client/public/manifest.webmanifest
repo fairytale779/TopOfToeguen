@@ -1,0 +1,14 @@
+{
+  "name": "죽기 아니면 퇴근하기",
+  "short_name": "퇴근하기",
+  "description": "오늘도 무사히 살아서 퇴근할 수 있을까?",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#1b2238",
+  "theme_color": "#1b2238",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

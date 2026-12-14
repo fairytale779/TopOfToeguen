@@ -1,0 +1,9 @@
+{
+  "_comment": "빌런별 미니게임 성공 보상 테이블. stress: 증감, exp: 경험치, item: 즉시 지급 아이템",
+  "default": { "stress": -10, "exp": 10 },
+  "kkondae": { "stress": -10, "exp": 10 },
+  "number-bujang": { "stress": -10, "exp": 15 },
+  "dump-daeri": { "stress": -15, "exp": 15, "item": "coffee" },
+  "flip-gwajang": { "stress": -10, "exp": 15 },
+  "nitpick-timjang": { "stress": -15, "exp": 20, "item": "salary" }
+}

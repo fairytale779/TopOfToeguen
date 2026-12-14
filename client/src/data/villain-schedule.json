@@ -1,0 +1,4 @@
+{
+  "_comment": "VillainSpawnStrategy 'fixed' 용 고정 등장 층. TEMP: 기획 확정 필요",
+  "fixedFloors": { "3": "kkondae", "6": "number-bujang", "9": "kkondae", "12": "dump-daeri", "15": "number-bujang", "18": "dump-daeri" }
+}

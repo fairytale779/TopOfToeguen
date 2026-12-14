@@ -1,0 +1,20 @@
+{
+  "name": "toegeun-client",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "phaser": "^3.80.1"
+  },
+  "devDependencies": {
+    "galmuri": "^2.40.3",
+    "typescript": "^5.4.5",
+    "vite": "^4.5.5"
+  }
+}

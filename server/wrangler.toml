@@ -1,0 +1,16 @@
+name = "toegeun-api"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+
+[vars]
+# TBD: 기획 확정 필요 — 글로벌 랭킹 공개 여부 (2차, 기본 OFF)
+FEATURE_LEADERBOARD = "false"
+# 클라이언트(Cloudflare Pages) 주소. 개발 중엔 "*"
+ALLOWED_ORIGIN = "*"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "toegeun"
+# `npx wrangler d1 create toegeun` 실행 후 출력되는 id 로 교체
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

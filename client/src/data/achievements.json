@@ -1,0 +1,8 @@
+[
+  { "id": "coffee-transfusion", "title": "커피 수혈", "desc": "커피 10회 획득", "on": "item:collect", "stat": "coffeeTotal", "gte": 10 },
+  { "id": "patience-limit", "title": "인내심의 한계", "desc": "스트레스 100 도달", "on": "stress:max" },
+  { "id": "promotion", "title": "승진 성공", "desc": "특정 층 도달", "on": "floor:reached", "stat": "runMaxFloor", "gte": "TEMP_PROMOTION_FLOOR" },
+  { "id": "on-time", "title": "칼퇴 성공", "desc": "추락 없이 클리어", "on": "run:clear", "stat": "runFalls", "lte": 0 },
+  { "id": "resign-expert", "title": "퇴사 전문가", "desc": "빌런 20회 격파", "on": "villain:defeated", "stat": "villainWinsTotal", "gte": 20 },
+  { "id": "final-victory", "title": "최종 승리", "desc": "대표실 도달", "on": "run:clear" }
+]

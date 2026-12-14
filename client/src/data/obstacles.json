@@ -1,0 +1,8 @@
+[
+  { "id": "paper-stack", "name": "떨어지는 서류 더미", "sprite": "obs_paper", "behavior": "faller", "mvp": true },
+  { "id": "office-chair", "name": "굴러다니는 사무용 의자", "sprite": "obs_chair", "behavior": "patrol", "mvp": true },
+  { "id": "parcel-box", "name": "쌓여 있는 택배 상자", "sprite": "obs_box", "behavior": "static", "mvp": true },
+  { "id": "copier", "name": "고장 난 복사기", "sprite": "obs_box", "behavior": "static", "mvp": false },
+  { "id": "meeting-door", "name": "갑자기 열리는 회의실 문", "sprite": "obs_box", "behavior": "static", "mvp": false },
+  { "id": "task-npc", "name": "업무를 던지는 NPC", "sprite": "obs_box", "behavior": "static", "mvp": false }
+]

@@ -1,0 +1,19 @@
+[
+  { "id": "kkondae", "name": "꼰대 상사", "sprite": "villain_kkondae", "minigame": "tap-spam",
+    "lines": ["내가 신입 때는 말이야…", "요즘 애들은 근성이 없어", "라떼는 밤새서 일했어!"],
+    "encounterStress": "NAG", "mvp": true },
+  { "id": "number-bujang", "name": "숫자 집착 부장", "sprite": "villain_bujang", "minigame": "math",
+    "lines": ["숫자가 안 맞잖아!", "이거 다시 계산해와", "소수점 둘째 자리까지!"],
+    "encounterStress": "NAG", "mvp": true },
+  { "id": "dump-daeri", "name": "업무 떠넘기기 대리", "sprite": "villain_daeri", "minigame": "doc-sort",
+    "lines": ["이것 좀 부탁해~ 금방이야", "나 오늘 약속 있어서…", "이거 원래 네 일 아니었나?"],
+    "encounterStress": "DUMP", "mvp": true },
+  { "id": "flip-gwajang", "name": "말 바꾸는 과장", "sprite": "villain_gwajang", "minigame": "memory",
+    "_comment": "TEMP: 기획서 §6-2 추가 후보 '기억력'으로 만든 임시 빌런 — 이름·대사 기획 확정 필요",
+    "lines": ["아까 내가 뭐라고 했지?", "그건 그때 얘기고~", "내가 언제 그렇게 말했어?"],
+    "maxPerRun": 1,
+    "encounterStress": "NAG", "mvp": true },
+  { "id": "nitpick-timjang", "name": "트집쟁이 팀장", "sprite": "villain_timjang", "minigame": "draw",
+    "lines": ["색감이 별로네", "다시 그려와", "내가 말한 거랑 다르잖아"],
+    "encounterStress": "NAG", "mvp": true }
+]

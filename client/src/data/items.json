@@ -1,0 +1,8 @@
+[
+  { "id": "coffee", "name": "커피", "sprite": "item_coffee", "effect": { "type": "stress", "key": "COFFEE" }, "mvp": true },
+  { "id": "salary", "name": "월급 봉투", "sprite": "item_salary", "effect": { "type": "stress", "key": "SALARY" }, "mvp": true },
+  { "id": "resignation", "name": "사직서", "sprite": "item_resignation", "effect": { "type": "stress-reset" }, "mvp": true },
+  { "id": "lounge", "name": "휴게실", "sprite": "item_lounge", "effect": { "type": "stress", "key": "LOUNGE" }, "zoneObject": true, "mvp": true },
+  { "id": "badge", "name": "사원증", "sprite": "item_coffee", "effect": { "type": "none" }, "mvp": false },
+  { "id": "leave", "name": "연차 신청서", "sprite": "item_resignation", "effect": { "type": "none" }, "mvp": false }
+]
