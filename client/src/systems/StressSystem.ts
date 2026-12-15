@@ -30,6 +30,13 @@ export class StressSystem {
     this.set(this.value + delta);
   }
 
+  /** 시간에 따라 조금씩 쌓이는 스트레스 (평상시에만). 매 프레임 조금씩 → 게이지가 서서히 참 */
+  tickPassive(deltaMs: number): void {
+    if (this.mode !== 'normal') return;
+    const rate = BALANCE.STRESS.TEMP_PASSIVE_PER_SEC;
+    if (rate > 0) this.set(this.value + (rate * deltaMs) / 1000);
+  }
+
   reset(): void {
     this.set(0);
   }

@@ -118,6 +118,7 @@ Claude Code 개발용 기획안 v0.1 (2026-12-14)
   * 각성·탈진 지속 시간: **미결** → `TEMP_AWAKEN_SEC`, `TEMP_EXHAUST_SEC`
 * 설계 의도: 스트레스는 페널티가 아닌 **전략 자원**.
   * 일부러 100을 채워 각성으로 구간을 돌파하는 플레이가 가능해야 함.
+* 시간에 따라 조금씩 쌓임 (2026-12-15 결정). 속도는 미결 → `STRESS.TEMP_PASSIVE_PER_SEC` (현재 초당 0.5).
 
 ---
 
@@ -175,7 +176,7 @@ interface MinigameResult {
 5. 대표실 · 최종 보스 구역
 
 * 구역 = 배경 팔레트 + 장애물 풀 + 빌런 풀 + 난이도 계수 (데이터).
-* MVP: 1~3구역(30층) 플레이 가능 (2026-12-14 20층 → 30층), 나머지는 데이터 슬롯만.
+* MVP: 1~5구역(50층) 전부 플레이 가능 (2026-12-14 20층 → 30층, 2026-12-15 → 50층). 구역당 10층.
 
 ### 7-2. 층 생성
 
@@ -293,7 +294,8 @@ CREATE TABLE achievements (
 
 ## 10. 결과 & 공유 카드
 
-* 결과 화면: 도달 층, 시간, 미니게임 성공 수, 최대 스트레스, 획득 칭호.
+* 결과 화면: 점수, 도달 층, 시간, 미니게임 성공 수, 최대 스트레스, 획득 칭호.
+* 점수: 클리어 못 하고 중간에 쓰러져도 매겨짐 (2026-12-15). 최고 점수는 기록 화면·공유 카드에도 표시. 공식·배점은 미결 → `TEMP_SCORE` (`systems/Score.ts`).
 * 공유 카드
   * 캔버스로 픽셀 스타일 이미지 생성.
   * 문구 예: "OO님은 오늘 23층에서 쓰러졌습니다… 내일 또 출근"
@@ -306,7 +308,7 @@ CREATE TABLE achievements (
 | 항목 | 코드 처리 방식 |
 |---|---|
 | 추락 시 처음부터 vs 체크포인트 | `RespawnStrategy` 인터페이스 |
-| 스테이지형 vs 무한 상승형 | `FloorProvider` 인터페이스. **맵은 판마다 랜덤 생성으로 결정(2026-12-14)** → `random-stage`(현재 30층, `TEMP_STAGE_FLOORS`) / `infinite` 중 택일은 미결 |
+| 스테이지형 vs 무한 상승형 | `FloorProvider` 인터페이스. **맵은 판마다 랜덤 생성으로 결정(2026-12-14)** → `random-stage`(현재 50층, `TEMP_STAGE_FLOORS`) / `infinite` 중 택일은 미결 |
 | ~~빌런 등장 층 고정 vs 랜덤~~ | **랜덤으로 결정(2026-12-14)** — 직전과 같은 빌런 연속 등장 없음. 확률·간격은 `VILLAIN.TEMP_*` |
 | 미니게임 실패 페널티 | `FailPenaltyStrategy` 인터페이스 |
 | 빌런 대화 강제 여부 (그 층에 오면 무조건 vs 닿을 때만·회피 가능) | `villainEncounter` 전략 (`floor-enter` / `contact`) |
@@ -314,6 +316,8 @@ CREATE TABLE achievements (
 | 각성·탈진 지속 시간 | `TEMP_AWAKEN_SEC`, `TEMP_EXHAUST_SEC` |
 | 최종 보스·엔딩 구성 | `BossScene` 빈 슬롯 + 엔딩 데이터 자리 |
 | 글로벌 랭킹 공개 여부 | `FEATURE_LEADERBOARD` 플래그 |
+| 점수 공식·배점 | `TEMP_SCORE` (층×100 + 미니게임 성공×50 + 클리어 2000 + 빠른 클리어 보너스) |
+| 스트레스 자연 증가 속도 | `STRESS.TEMP_PASSIVE_PER_SEC` |
 | 기기 변경 시 기록 이어하기 | 2차 검토 |
 
 * 각 전략은 `src/config/strategies.ts`에서 한 줄로 교체.

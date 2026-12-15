@@ -25,13 +25,14 @@ export class RecordsScene extends Phaser.Scene {
     // 사원증 카드
     const cx = W / 2;
     const cw = W - 20;
-    panel(this, cx, 79, cw, 104);
+    panel(this, cx, 84, cw, 114);
     panel(this, 26, 44, 24, 24, { fill: COLORS.panelHi, shadow: false });
     this.add.image(26, 44, 'player_calm').setScale(1);
     title(this, 44, 40, p ? p.nickname : '(미등록)', 9, INK.gold).setOrigin(0, 0.5);
     txt(this, 44, 51, '사원 · 퇴근 지망생', 6, INK.muted).setOrigin(0, 0.5);
     divider(this, cx, 61, cw - 16);
     const rows: [string, string][] = [
+      ['최고 점수', (s.bestScore ?? 0).toLocaleString('ko-KR')],
       ['최고 도달 층', `${s.bestFloor}F`],
       ['최단 클리어', fmtTime(s.bestClearMs)],
       ['미니게임 성공', `${s.minigameWins}회`],
@@ -43,10 +44,10 @@ export class RecordsScene extends Phaser.Scene {
 
     // 칭호
     const got = ACHIEVEMENTS.filter((a) => SaveSystem.hasAchievement(a.id)).length;
-    title(this, 12, 143, '칭호', 9, '#ffffff').setOrigin(0, 0.5);
-    txt(this, W - 12, 143, `${got} / ${ACHIEVEMENTS.length}`, 7, INK.muted).setOrigin(1, 0.5);
+    title(this, 12, 152, '칭호', 9, '#ffffff').setOrigin(0, 0.5);
+    txt(this, W - 12, 152, `${got} / ${ACHIEVEMENTS.length}`, 7, INK.muted).setOrigin(1, 0.5);
     ACHIEVEMENTS.forEach((a, i) => {
-      const y = 160 + i * 18;
+      const y = 169 + i * 17;
       const has = SaveSystem.hasAchievement(a.id);
       panel(this, cx, y, cw, 15, { fill: has ? COLORS.panelHi : COLORS.panel, border: has ? COLORS.amber : COLORS.line, shadow: false });
       title(this, 16, y, has ? a.title : `🔒 ${a.title}`, 7, has ? INK.gold : INK.dim).setOrigin(0, 0.5);
@@ -54,8 +55,8 @@ export class RecordsScene extends Phaser.Scene {
     });
 
     const pending = ApiClient.pending;
-    txt(this, W / 2, H - 52, pending ? `서버 전송 대기 ${pending}건 (온라인 시 자동 전송)` : '기록이 서버와 동기화됨', 6, INK.dim);
-    if (FEATURE_LEADERBOARD) txt(this, W / 2, H - 44, '랭킹 (준비 중)', 6, INK.dim);
+    txt(this, W / 2, H - 45, pending ? `서버 전송 대기 ${pending}건 (온라인 시 자동 전송)` : '기록이 서버와 동기화됨', 6, INK.dim);
+    if (FEATURE_LEADERBOARD) txt(this, W / 2, H - 38, '랭킹 (준비 중)', 6, INK.dim);
 
     const bw = p ? (cw - 6) / 2 : cw;
     if (p) {

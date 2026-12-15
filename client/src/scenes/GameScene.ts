@@ -11,6 +11,7 @@ import { bus, EVT } from '../systems/EventBus';
 import { createInputScheme, InputScheme, KeyboardInput, notifyLand } from '../systems/InputScheme';
 import { SaveSystem, RunSummary } from '../systems/SaveSystem';
 import { StressSystem } from '../systems/StressSystem';
+import { computeScore } from '../systems/Score';
 import { play } from '../systems/Sfx';
 import { createFloorProvider, createVillainSpawn, getFailPenalty, getRespawnStrategy } from '../strategies';
 import type { FloorLayout, FloorProvider } from '../strategies/floor/FloorProvider';
@@ -303,6 +304,7 @@ export class GameScene extends Phaser.Scene {
     const dt = Math.min(delta, 50);
     this.run.elapsedMs += dt;
     this.stress.update(dt);
+    this.stress.tickPassive(dt);
     const mod = this.stress.modifiers;
     const frame = this.keyboard.merge(this.inputScheme.poll());
     this.player.updateControl(dt, frame, mod);
@@ -547,6 +549,7 @@ export class GameScene extends Phaser.Scene {
       villainWins: this.run.villainWins,
       falls: this.run.falls,
       maxStress: Math.round(this.stress.maxReached),
+      score: computeScore({ maxFloor: this.run.maxFloor, minigameWins: this.run.minigameWins, cleared, clearTimeMs: cleared ? Math.round(this.run.elapsedMs) : null }),
       coffee: this.run.coffee,
       cleared,
       newAchievements: [...this.achievements.unlockedThisRun],

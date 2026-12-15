@@ -12,6 +12,8 @@ export interface RunSummary {
   villainWins: number;
   falls: number;
   maxStress: number;
+  /** 점수 (중간에 떨어져도 매겨짐). 예전 저장 데이터엔 없을 수 있음 */
+  score?: number;
   coffee: number;
   cleared: boolean;
   /** 이번 판에 새로 얻은 칭호 id */
@@ -29,6 +31,7 @@ export interface Profile {
 export interface LifetimeStats {
   plays: number;
   bestFloor: number;
+  bestScore: number;
   bestClearMs: number | null;
   minigameWins: number;
   villainWins: number;
@@ -66,6 +69,7 @@ function defaults(): SaveData {
     stats: {
       plays: 0,
       bestFloor: 0,
+      bestScore: 0,
       bestClearMs: null,
       minigameWins: 0,
       villainWins: 0,
@@ -173,9 +177,11 @@ class SaveSystemImpl {
   }
 
   /** 한 판 종료 기록. 최고 기록 갱신 여부 반환 */
-  recordRun(run: RunSummary): { newBestFloor: boolean; newBestClear: boolean } {
+  recordRun(run: RunSummary): { newBestFloor: boolean; newBestClear: boolean; newBestScore: boolean } {
     const s = this.data.stats;
     const newBestFloor = run.maxFloor > s.bestFloor;
+    const newBestScore = (run.score ?? 0) > (s.bestScore ?? 0);
+    if (newBestScore) s.bestScore = run.score ?? 0;
     const newBestClear = run.clearTimeMs !== null && (s.bestClearMs === null || run.clearTimeMs < s.bestClearMs);
     s.plays += 1;
     s.lastPlayedAt = run.playedAt;
@@ -185,7 +191,7 @@ class SaveSystemImpl {
     this.data.runs.unshift(run);
     if (this.data.runs.length > MAX_RUNS) this.data.runs.length = MAX_RUNS;
     this.persist();
-    return { newBestFloor, newBestClear };
+    return { newBestFloor, newBestClear, newBestScore };
   }
 
   averagePlayMs(): number {

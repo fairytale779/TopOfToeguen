@@ -4,6 +4,7 @@
 import { PLAYER_FACES } from './sprites';
 import type { RunSummary } from '../systems/SaveSystem';
 import { fmtTime, FONT } from './ui';
+import { computeScore } from '../systems/Score';
 
 const CW = 180;
 const CH = 240;
@@ -68,10 +69,15 @@ export function renderShareCard(nick: string, run: RunSummary, titles: string[])
 
   c.fillStyle = '#e8ecf5';
   c.font = `8px ${FONT}`;
-  c.fillText(`시간 ${fmtTime(run.durationMs)} · 미니게임 ${run.minigameWins}승 · 최대 스트레스 ${run.maxStress}`, CW / 2, 178);
+  c.fillStyle = '#ffd23f';
+  c.font = `bold 11px ${FONT}`;
+  c.fillText(`점수 ${(run.score ?? computeScore(run)).toLocaleString('ko-KR')}`, CW / 2, 176);
+  c.fillStyle = '#e8ecf5';
+  c.font = `8px ${FONT}`;
+  c.fillText(`시간 ${fmtTime(run.durationMs)} · 미니게임 ${run.minigameWins}승 · 최대 스트레스 ${run.maxStress}`, CW / 2, 190);
   if (titles.length) {
     c.fillStyle = '#ffd23f';
-    c.fillText(`🏆 ${titles.slice(0, 3).join(' · ')}`, CW / 2, 194);
+    c.fillText(`🏆 ${titles.slice(0, 3).join(' · ')}`, CW / 2, 206);
   }
 
   const big = document.createElement('canvas');

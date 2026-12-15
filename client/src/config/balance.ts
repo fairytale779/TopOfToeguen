@@ -74,8 +74,8 @@ export const BALANCE = {
     PLATFORM_H: 6,
     /** 이 층마다 전체 폭 로비(체크포인트·휴게실 위치) */
     CHECKPOINT_EVERY: 5,
-    // TBD: 기획 확정 필요 — 랜덤 스테이지형의 총 층수 (플레이 가능 구역 1~3 = 30층)
-    TEMP_STAGE_FLOORS: 30,
+    // TBD: 기획 확정 필요 — 랜덤 스테이지형의 총 층수 (2026-12-15 30 → 50층, 구역 1~5 전부)
+    TEMP_STAGE_FLOORS: 50,
     /** 랜덤 생성: 아랫줄 → 윗줄 발판 사이 허용 가로 간격 (도움닫기 점프로 약 48px 도달) */
     GEN_MAX_UP_GAP: 30,
     /** 랜덤 생성: 같은 줄 발판 사이 허용 가로 간격 (착지까지 약 54px) */
@@ -98,6 +98,23 @@ export const BALANCE = {
     OBSTACLE_HIT: 5,
     MINIGAME_FAIL: 20,
     FALL: 10,
+    // TBD: 기획 확정 필요 — 플레이 중 시간에 따라 조금씩 쌓이는 스트레스 (초당). 0.5 = 아이템 없이 약 3분 20초면 100
+    TEMP_PASSIVE_PER_SEC: 0.5,
+  },
+
+  /**
+   * 점수 — 클리어하지 못하고 중간에 떨어져도 매겨짐.
+   * 점수 = 도달 층 × PER_FLOOR + 미니게임 성공 × PER_MINIGAME_WIN
+   *       + (클리어 시) CLEAR_BONUS + 기준 시간보다 빨리 깬 초 × TIME_BONUS_PER_SEC
+   */
+  // TBD: 기획 확정 필요 — 점수 공식·배점
+  TEMP_SCORE: {
+    PER_FLOOR: 100,
+    PER_MINIGAME_WIN: 50,
+    CLEAR_BONUS: 2000,
+    /** 이 시간(초)보다 빨리 클리어하면 남은 초만큼 보너스 */
+    PAR_SEC: 600,
+    TIME_BONUS_PER_SEC: 5,
   },
 
   STAGES: [
