@@ -373,6 +373,14 @@ CREATE TABLE achievements (
 
 ---
 
+### 배포 현황 (2026-12-15)
+
+* 게임: https://toegeun-game-c0r.pages.dev (Cloudflare Pages 프로젝트 `toegeun-game`)
+* API: https://toegeun-api.toegeun-game.workers.dev (Workers `toegeun-api` + D1 `toegeun`)
+* 다시 배포
+  * 서버: `cd server; npx wrangler deploy` (DB 바뀌면 먼저 `npm run db:migrate:remote`)
+  * 게임: `cd client; $env:VITE_API_BASE='https://toegeun-api.toegeun-game.workers.dev/api'; npx vite build --outDir dist-pages` → `cd ../server; npx wrangler pages deploy ../client/dist-pages --project-name toegeun-game --branch main`
+
 ## 14. 아트 가이드 (픽셀)
 
 * 캐릭터 16×16 또는 16×24 스프라이트, 4방향 불필요(좌우 반전).

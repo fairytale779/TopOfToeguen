@@ -12,5 +12,5 @@ ALLOWED_ORIGIN = "*"
 binding = "DB"
 database_name = "toegeun"
 # `npx wrangler d1 create toegeun` 실행 후 출력되는 id 로 교체
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "aa35f276-0d4e-4d7e-8279-5363c297066e"
 migrations_dir = "migrations"
