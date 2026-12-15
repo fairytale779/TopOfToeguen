@@ -264,9 +264,9 @@ CREATE TABLE achievements (
 * `POST /api/runs` — 한 판 결과 저장
 * `GET /api/players/:id/summary` — 내 최고 기록·업적
 * `POST /api/achievements` — 업적 해금 동기화
-* `GET /api/leaderboard?type=floor|time` — **2차, 기본 OFF**
-  * 원기획서에선 서버가 없어 글로벌 랭킹 제외였음.
-  * 서버가 생겼으므로 공개 여부 재검토 필요 → `FEATURE_LEADERBOARD=false`.
+* `GET /api/leaderboard?playerId=` — 상위 50명 + 내 순위
+  * **공개로 결정 (2026-12-15)**: 플레이어별 가장 좋은 판 기준 — **최고 도달 층 높은 순 → 같은 층이면 시간 짧은 순** (시간 = 클리어 시간, 미클리어면 그 판 플레이 시간). 타이틀의 '랭킹' 화면(`LeaderboardScene`). `FEATURE_LEADERBOARD=true` (클라 features.ts + 서버 wrangler.toml).
+  * 점수는 랭킹에 쓰지 않지만 서버가 판마다 다시 계산해 `runs.score`에 저장 (클라 값 무시). 서버 공식은 `TEMP_SCORE`와 맞춰 둘 것.
 
 ### 8-6. 최소 보안·악용 방지
 
@@ -315,7 +315,7 @@ CREATE TABLE achievements (
 | 한 판 적정 플레이 시간 | 측정 로그만 수집(평균 플레이 시간) |
 | 각성·탈진 지속 시간 | `TEMP_AWAKEN_SEC`, `TEMP_EXHAUST_SEC` |
 | 최종 보스·엔딩 구성 | `BossScene` 빈 슬롯 + 엔딩 데이터 자리 |
-| 글로벌 랭킹 공개 여부 | `FEATURE_LEADERBOARD` 플래그 |
+| ~~글로벌 랭킹 공개 여부~~ | **공개로 결정(2026-12-15)**, 최고 층 → 같은 층이면 빠른 시간 순. `FEATURE_LEADERBOARD` 플래그로 끌 수 있음 |
 | 점수 공식·배점 | `TEMP_SCORE` (층×100 + 미니게임 성공×50 + 클리어 2000 + 빠른 클리어 보너스) |
 | 스트레스 자연 증가 속도 | `STRESS.TEMP_PASSIVE_PER_SEC` |
 | 기기 변경 시 기록 이어하기 | 2차 검토 |

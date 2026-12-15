@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { BALANCE } from '../../config/balance';
 import { play } from '../../systems/Sfx';
-import { txt } from '../../ui/ui';
+import { button, COLORS, txt } from '../../ui/ui';
 import type { MinigameContext, MinigameEntry, MinigameModule, MinigameResult } from '../types';
 
 const C = BALANCE.MINIGAME.DOC_SORT;
@@ -15,11 +15,11 @@ interface Doc {
   side: -1 | 1;
 }
 
-/** 업무 떠넘기기 대리: 문서를 좌/우로 스와이프해 분류 */
+/** 업무 떠넘기기 대리: 문서를 보고 [내 일 처리]/[반송] 버튼으로 분류 */
 class DocSortGame implements MinigameModule {
   readonly id = 'doc-sort';
   readonly title = '문서 분류';
-  readonly howTo = '내 일은 ← 왼쪽(처리)\n떠넘긴 일은 → 오른쪽(반송)\n문서를 밀어서 분류!';
+  readonly howTo = '내 일이면 [내 일 처리]\n떠넘긴 일이면 [반송]\n버튼을 눌러 분류!';
   onComplete: (r: MinigameResult) => void = () => undefined;
   private ctx!: MinigameContext;
   private docs: Doc[] = [];
@@ -29,8 +29,6 @@ class DocSortGame implements MinigameModule {
   private startAt = 0;
   private done = false;
   private card?: Phaser.GameObjects.Container;
-  private dragStartX = 0;
-  private dragging = false;
 
   constructor(readonly difficulty: number) {}
 
@@ -45,29 +43,21 @@ class DocSortGame implements MinigameModule {
       this.docs.push({ title: Phaser.Utils.Array.GetRandom(side === -1 ? MINE : DUMPED) as string, side });
     }
     this.startAt = s.time.now;
-    const left = txt(s, x + 26, y + h / 2, '←\n내 일\n처리', 8, '#7dffb0');
-    const right = txt(s, x + w - 26, y + h / 2, '→\n반송', 8, '#ffb3b3');
-    const zone = s.add.zone(x + w / 2, y + h / 2, w, h).setInteractive();
-    zone.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      this.dragging = true;
-      this.dragStartX = p.worldX;
+    // 스와이프 대신 버튼 클릭으로 분류 (2026-12-15 변경)
+    const by = y + h - C.BUTTON_H / 2 - 8;
+    const bw = Math.floor((w - 18) / 2);
+    const mine = button(s, x + 6 + bw / 2, by, bw, C.BUTTON_H, '← 내 일\n처리', () => this.decide(-1), {
+      fill: COLORS.mint,
+      color: '#10331f',
+      size: 8,
+      bold: true,
     });
-    zone.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (!this.dragging || !this.card) return;
-      const dx = p.worldX - this.dragStartX;
-      this.card.x = x + w / 2 + dx;
-      this.card.angle = dx / 6;
+    const back = button(s, x + w - 6 - bw / 2, by, bw, C.BUTTON_H, '반송 →\n떠넘긴 일', () => this.decide(1), {
+      variant: 'primary',
+      size: 8,
+      bold: true,
     });
-    const release = (p: Phaser.Input.Pointer) => {
-      if (!this.dragging) return;
-      this.dragging = false;
-      const dx = p.worldX - this.dragStartX;
-      if (Math.abs(dx) >= C.SWIPE_PX) this.decide(dx < 0 ? -1 : 1);
-      else if (this.card) s.tweens.add({ targets: this.card, x: x + w / 2, angle: 0, duration: 100 });
-    };
-    zone.on('pointerup', release);
-    zone.on('pointerupoutside', release);
-    ctx.root.add([left, right, zone]);
+    ctx.root.add([mine, back]);
     s.input.keyboard?.on('keydown-LEFT', this.onLeft, this);
     s.input.keyboard?.on('keydown-RIGHT', this.onRight, this);
     this.showCard();
@@ -82,9 +72,9 @@ class DocSortGame implements MinigameModule {
 
   private showCard(): void {
     const s = this.ctx.scene;
-    const { x, y, w, h } = this.ctx.area;
+    const { x, y, w } = this.ctx.area;
     const doc = this.docs[this.idx];
-    const c = s.add.container(x + w / 2, y + h / 2);
+    const c = s.add.container(x + w / 2, y + C.CARD_Y);
     const paper = s.add.rectangle(0, 0, 84, 104, 0xf4f6fb).setStrokeStyle(2, 0x8a8f99);
     const lines = s.add.graphics();
     lines.fillStyle(0xc9cdd6);
@@ -114,6 +104,7 @@ class DocSortGame implements MinigameModule {
     s.tweens.add({
       targets: card,
       x: card.x + side * 140,
+      alpha: 0,
       angle: side * 30,
       duration: 160,
       onComplete: () => card.destroy(),

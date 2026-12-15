@@ -26,6 +26,11 @@ export interface InputScheme {
   readonly hint: string;
   attach(scene: Phaser.Scene): void;
   poll(): InputFrame;
+  /**
+   * 눌림 상태 초기화. 게임이 멈춘 사이(빌런·미니게임) 손을 뗀 건 게임 씬이 못 받으므로,
+   * 재개할 때 호출해서 '아직 누르고 있음'으로 남은 상태를 지운다.
+   */
+  reset(): void;
   detach(): void;
 }
 
@@ -97,6 +102,11 @@ class DragReleaseScheme implements InputScheme {
     }
     return f;
   }
+  reset(): void {
+    this.pointerId = null;
+    this.pendingJump = null;
+    this.maxDrag = 0;
+  }
   detach(): void {
     this.scene?.input.off('pointerdown', this.onDown, this);
     this.scene?.input.off('pointermove', this.onMove, this);
@@ -141,6 +151,11 @@ class TapSideScheme implements InputScheme {
     f.moveX = this.holding ? this.dir : this.airDir * 0.85;
     return f;
   }
+  reset(): void {
+    this.holding = false;
+    this.pressed = false;
+    this.airDir = 0;
+  }
   /** 착지 시 플레이어가 호출 — 공중 이동 해제 */
   onLand(): void {
     if (!this.holding) this.airDir = 0;
@@ -181,6 +196,10 @@ class TiltScheme implements InputScheme {
   }
   private onUp(): void {
     this.holding = false;
+  }
+  reset(): void {
+    this.holding = false;
+    this.pressed = false;
   }
   /** iOS 13+ 는 사용자 제스처 안에서 권한 요청 필요 */
   private requestPermission(): void {
@@ -228,6 +247,11 @@ export class KeyboardInput {
       space: kb.addKey(K.SPACE),
       up: kb.addKey(K.UP),
     };
+  }
+  /** 멈춘 사이 뗀 키가 눌린 채로 남지 않게 */
+  reset(scene: Phaser.Scene): void {
+    scene.input.keyboard?.resetKeys();
+    this.lastJumpFromKey = false;
   }
   /** 키 입력이 있으면 터치 입력보다 우선 */
   merge(f: InputFrame): InputFrame {

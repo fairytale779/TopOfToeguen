@@ -3,8 +3,8 @@ main = "src/index.ts"
 compatibility_date = "2024-12-01"
 
 [vars]
-# TBD: 기획 확정 필요 — 글로벌 랭킹 공개 여부 (2차, 기본 OFF)
-FEATURE_LEADERBOARD = "false"
+# 글로벌 랭킹 공개 (2026-12-15 결정). 최고 층수 → 같은 층이면 빠른 시간 순
+FEATURE_LEADERBOARD = "true"
 # 클라이언트(Cloudflare Pages) 주소. 개발 중엔 "*"
 ALLOWED_ORIGIN = "*"
 

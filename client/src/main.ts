@@ -12,6 +12,7 @@ import { MinigameScene } from './scenes/MinigameScene';
 import { BossScene } from './scenes/BossScene';
 import { ResultScene } from './scenes/ResultScene';
 import { RecordsScene } from './scenes/RecordsScene';
+import { LeaderboardScene } from './scenes/LeaderboardScene';
 import { mountDebugPanel } from './systems/DebugPanel';
 import { initSfx } from './systems/Sfx';
 import { fitCamera, setRenderZoom } from './ui/ui';
@@ -44,6 +45,7 @@ const scenes = [
   BossScene,
   ResultScene,
   RecordsScene,
+  LeaderboardScene,
 ];
 
 const game = new Phaser.Game({

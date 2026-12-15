@@ -226,6 +226,18 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     return this.scene.time.now < this.invulnUntil;
   }
 
+  /**
+   * 빌런·미니게임 뒤 재개 시 호출. 점프하는 순간 빌런에 닿으면 속도만 0이 되고 땅에 남는데,
+   * 그러면 '착지' 판정이 다시 안 나서 점프가 막혔음 → 다음 프레임에 착지로 다시 인식시킨다.
+   */
+  resetJumpInput(): void {
+    this.delayQueue = [];
+    this.jumpBufferedAt = -9999;
+    this.wasOnGround = false;
+    this.rising = false;
+    this.prevVy = 0;
+  }
+
   resetAt(x: number, y: number): void {
     this.setPosition(x, y);
     this.body.reset(x, y);

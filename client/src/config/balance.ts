@@ -182,8 +182,8 @@ export const BALANCE = {
         { maxLevel: 99, ops: ['+', '-', '×'], max: 60, mulMax: 5, sub: 'no-borrow' },
       ] as { maxLevel: number; ops: string[]; max: number; mulMax: number; sub: 'tens' | 'no-borrow' | 'any' }[],
     },
-    /** 문서 분류: 문서 수 = DOCS + (Lv-1) × DOCS_PER_LEVEL → 8 / 10 / 12장 */
-    DOC_SORT: { TIME_MS: 15000, DOCS: 8, DOCS_PER_LEVEL: 2, NEED_CORRECT_RATIO: 0.75, SWIPE_PX: 24 },
+    /** 문서 분류(버튼 클릭): 문서 수 = DOCS + (Lv-1) × DOCS_PER_LEVEL → 14 / 17 / 20장 */
+    DOC_SORT: { TIME_MS: 22000, DOCS: 14, DOCS_PER_LEVEL: 3, NEED_CORRECT_RATIO: 0.75, CARD_Y: 92, BUTTON_H: 40 },
     /** 트집쟁이 팀장: 견본 픽셀 그림 따라 그리기. 정확도 = 맞은 칸 / (견본·내 그림 중 칠해진 칸) */
     DRAW: {
       TIME_MS: 20000,

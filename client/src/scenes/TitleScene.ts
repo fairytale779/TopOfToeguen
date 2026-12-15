@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BALANCE } from '../config/balance';
+import { FEATURE_LEADERBOARD } from '../config/features';
 import { INPUT_SCHEME_IDS, inputSchemeHint, inputSchemeLabel } from '../systems/InputScheme';
 import { SaveSystem } from '../systems/SaveSystem';
 import { button, COLORS, fadeTo, INK, officeBackdrop, panel, title, txt } from '../ui/ui';
@@ -37,7 +38,13 @@ export class TitleScene extends Phaser.Scene {
     txt(this, W / 2, 205, p ? `${p.nickname} 사원님, 출근하셨군요` : '신입사원, 환영합니다', 7, INK.muted);
 
     button(this, W / 2, 228, W - 44, 28, '출근하기', () => this.start(), { variant: 'primary', size: 11, bold: true });
-    button(this, W / 2 - 35, 260, 66, 22, '기록 · 칭호', () => fadeTo(this, 'Records'), { variant: 'secondary', size: 7 });
+    // 기록 · 랭킹 · 조작 (3칸, 랭킹은 FEATURE_LEADERBOARD 일 때만)
+    const menuW = W - 44;
+    const cols = FEATURE_LEADERBOARD ? 3 : 2;
+    const bw = Math.floor((menuW - (cols - 1) * 4) / cols);
+    const colX = (i: number) => W / 2 - menuW / 2 + bw / 2 + i * (bw + 4);
+    button(this, colX(0), 260, bw, 22, '기록·칭호', () => fadeTo(this, 'Records'), { variant: 'secondary', size: 7 });
+    if (FEATURE_LEADERBOARD) button(this, colX(1), 260, bw, 22, '랭킹', () => fadeTo(this, 'Leaderboard'), { variant: 'secondary', size: 7 });
 
     // 조작 방식 설정 (플레이 테스트로 최종 결정 예정)
     const cur = () => SaveSystem.settings.inputScheme;
@@ -45,11 +52,11 @@ export class TitleScene extends Phaser.Scene {
     const hint = txt(this, W / 2, 290, hintText(), 6, INK.dim, { wordWrap: { width: W - 40 }, lineSpacing: 2 });
     button(
       this,
-      W / 2 + 35,
+      colX(cols - 1),
       260,
-      66,
+      bw,
       22,
-      '조작 바꾸기',
+      '조작 변경',
       () => {
         const i = INPUT_SCHEME_IDS.indexOf(cur());
         const next = INPUT_SCHEME_IDS[(i + 1) % INPUT_SCHEME_IDS.length];

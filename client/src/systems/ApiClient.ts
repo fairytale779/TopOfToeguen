@@ -6,6 +6,20 @@
 import { API_BASE, FEATURE_SERVER_SYNC } from '../config/features';
 import type { RunSummary } from './SaveSystem';
 
+/** 랭킹: 최고 도달 층 높은 순 → 같은 층이면 시간 짧은 순. timeMs = 클리어 시간 또는 그 판 플레이 시간 */
+export interface LeaderboardRow {
+  rank: number;
+  nickname: string;
+  floor: number;
+  timeMs: number | null;
+  isMe: boolean;
+}
+export interface LeaderboardData {
+  total: number;
+  rows: LeaderboardRow[];
+  me: { rank: number; floor: number; timeMs: number | null } | null;
+}
+
 interface QueuedRequest {
   method: 'POST' | 'PATCH';
   path: string;
@@ -51,6 +65,35 @@ class ApiClientImpl {
 
   registerPlayer(playerId: string, nickname: string): void {
     this.enqueue({ method: 'POST', path: '/players', body: { id: playerId, nickname } });
+  }
+
+  /**
+   * 서버에 내 닉네임이 꼭 등록돼 있게 한다 (앱 시작마다). 서버는 같은 id 면 닉네임만 갱신.
+   * 서버가 없던 시절에 등록 요청이 사라졌어도 기록·랭킹이 이어지도록 큐 맨 앞에 넣는다.
+   */
+  ensureRegistered(playerId: string, nickname: string): void {
+    if (!FEATURE_SERVER_SYNC) return;
+    const head = this.queue[0];
+    if (!(head && head.path === '/players' && head.method === 'POST')) {
+      this.queue.unshift({ method: 'POST', path: '/players', body: { id: playerId, nickname }, ts: Date.now() });
+      this.save();
+    }
+    void this.flush();
+  }
+
+  /** 랭킹 조회. 밀린 기록을 먼저 보내서 방금 판도 반영되게 한다. 실패 시 null */
+  async getLeaderboard(playerId?: string): Promise<LeaderboardData | null> {
+    await Promise.race([this.flush(), new Promise((r) => setTimeout(r, 3000))]);
+    try {
+      const q = new URLSearchParams();
+      if (playerId) q.set('playerId', playerId);
+      const res = await fetch(`${API_BASE}/leaderboard?${q}`);
+      if (!res.ok) return null;
+      const data = (await res.json()) as LeaderboardData;
+      return Array.isArray(data.rows) ? data : null;
+    } catch {
+      return null;
+    }
   }
 
   renamePlayer(playerId: string, nickname: string): void {

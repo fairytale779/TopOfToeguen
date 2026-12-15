@@ -153,6 +153,8 @@ export class GameScene extends Phaser.Scene {
     });
     this.onBus(EVT.AWAKEN_END, () => bus.emit(EVT.TOAST, { text: '탈진… 몸이 무겁다', color: '#aab0bb' }));
     this.events.on('encounter:done', this.onEncounterDone, this);
+    // 빌런·미니게임·일시정지 뒤 재개: 멈춘 사이 손 뗀 입력이 남지 않게 조작 상태 초기화
+    this.events.on(Phaser.Scenes.Events.RESUME, this.resetControls, this);
     this.events.on('player:jump', this.onPlayerJump, this);
     this.events.on('player:land', this.onPlayerLand, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.cleanup());
@@ -459,6 +461,12 @@ export class GameScene extends Phaser.Scene {
     this.player.body.setVelocity(0, 0);
     this.scene.pause();
     this.scene.launch('VillainEncounter', { villainId, floor, difficulty, level, nag });
+  }
+
+  private resetControls(): void {
+    this.inputScheme.reset();
+    this.keyboard.reset(this);
+    this.player.resetJumpInput();
   }
 
   private onEncounterDone(d: EncounterDone): void {

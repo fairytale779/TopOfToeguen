@@ -3,11 +3,11 @@
  */
 import { PLAYER_FACES } from './sprites';
 import type { RunSummary } from '../systems/SaveSystem';
-import { fmtTime, FONT } from './ui';
+import { fmtTime, FONT, FONT_BOLD } from './ui';
 import { computeScore } from '../systems/Score';
 
 const CW = 180;
-const CH = 240;
+const CH = 256;
 const SCALE = 4;
 
 export function shareMessage(nick: string, run: RunSummary): string {
@@ -15,13 +15,21 @@ export function shareMessage(nick: string, run: RunSummary): string {
   return `${nick}님은 오늘 ${run.maxFloor}층에서 쓰러졌습니다… 내일 또 출근`;
 }
 
+/**
+ * 공유 카드 그리기.
+ * 예전엔 180×240 으로 그린 뒤 4배 확대 → 글자가 뭉개지고 긴 줄이 잘렸음.
+ * 이제 큰 캔버스에 좌표만 4배(scale)로 그려서 도트는 그대로, 글자는 선명하게. 긴 줄은 자동 줄바꿈.
+ */
 export function renderShareCard(nick: string, run: RunSummary, titles: string[]): HTMLCanvasElement {
-  // 저해상도로 그린 뒤 정수배 확대 → 픽셀 느낌
-  const small = document.createElement('canvas');
-  small.width = CW;
-  small.height = CH;
-  const c = small.getContext('2d')!;
+  const canvas = document.createElement('canvas');
+  canvas.width = CW * SCALE;
+  canvas.height = CH * SCALE;
+  const c = canvas.getContext('2d')!;
+  c.scale(SCALE, SCALE);
   c.imageSmoothingEnabled = false;
+  c.textAlign = 'center';
+  c.textBaseline = 'alphabetic';
+
   c.fillStyle = run.cleared ? '#5a2a22' : '#1b2238';
   c.fillRect(0, 0, CW, CH);
   // 빌딩 창문 패턴
@@ -34,9 +42,8 @@ export function renderShareCard(nick: string, run: RunSummary, titles: string[])
   c.fillStyle = '#d93a3a';
   c.fillRect(0, 0, CW, 26);
   c.fillStyle = '#ffffff';
-  c.font = `bold 12px ${FONT}`;
-  c.textAlign = 'center';
-  c.fillText('죽기 아니면 퇴근하기', CW / 2, 17);
+  c.font = `12px ${FONT_BOLD}`;
+  c.fillText('죽기 아니면 퇴근하기', CW / 2, 18);
 
   // 캐릭터
   const face = run.cleared ? 'calm' : run.maxStress >= 80 ? 'critical' : 'exhaust';
@@ -47,7 +54,7 @@ export function renderShareCard(nick: string, run: RunSummary, titles: string[])
   };
   const px = 4;
   const ox = CW / 2 - (12 * px) / 2;
-  const oy = 36;
+  const oy = 34;
   map.forEach((row, y) =>
     [...row].forEach((ch, x) => {
       if (ch === '.' || !pal[ch]) return;
@@ -56,37 +63,64 @@ export function renderShareCard(nick: string, run: RunSummary, titles: string[])
     }),
   );
 
+  let y = 122;
   c.fillStyle = '#ffd23f';
-  c.font = `bold 20px ${FONT}`;
-  c.fillText(run.cleared ? '퇴근 성공!' : `${run.maxFloor}F`, CW / 2, 125);
+  c.font = `24px ${FONT_BOLD}`;
+  c.fillText(run.cleared ? '퇴근 성공!' : `${run.maxFloor}F`, CW / 2, y);
 
+  y += 20;
   c.fillStyle = '#ffffff';
-  c.font = `9px ${FONT}`;
+  c.font = `12px ${FONT}`;
   const msg = run.cleared ? `${nick}님은 오늘 무사히 퇴근했습니다` : `${nick}님은 오늘 ${run.maxFloor}층에서 쓰러졌습니다…`;
-  c.fillText(msg, CW / 2, 144);
+  y = drawWrapped(c, msg, y, 16);
   c.fillStyle = '#aab0bb';
-  c.fillText('내일 또 출근', CW / 2, 157);
+  c.fillText('내일 또 출근', CW / 2, y);
 
-  c.fillStyle = '#e8ecf5';
-  c.font = `8px ${FONT}`;
+  y += 22;
   c.fillStyle = '#ffd23f';
-  c.font = `bold 11px ${FONT}`;
-  c.fillText(`점수 ${(run.score ?? computeScore(run)).toLocaleString('ko-KR')}`, CW / 2, 176);
-  c.fillStyle = '#e8ecf5';
-  c.font = `8px ${FONT}`;
-  c.fillText(`시간 ${fmtTime(run.durationMs)} · 미니게임 ${run.minigameWins}승 · 최대 스트레스 ${run.maxStress}`, CW / 2, 190);
-  if (titles.length) {
-    c.fillStyle = '#ffd23f';
-    c.fillText(`🏆 ${titles.slice(0, 3).join(' · ')}`, CW / 2, 206);
-  }
+  c.font = `16px ${FONT_BOLD}`;
+  c.fillText(`점수 ${(run.score ?? computeScore(run)).toLocaleString('ko-KR')}`, CW / 2, y);
 
-  const big = document.createElement('canvas');
-  big.width = CW * SCALE;
-  big.height = CH * SCALE;
-  const b = big.getContext('2d')!;
-  b.imageSmoothingEnabled = false;
-  b.drawImage(small, 0, 0, big.width, big.height);
-  return big;
+  y += 18;
+  c.fillStyle = '#e8ecf5';
+  c.font = `12px ${FONT}`;
+  y = drawWrapped(c, `시간 ${fmtTime(run.durationMs)} · 미니게임 ${run.minigameWins}승 · 최대 스트레스 ${run.maxStress}`, y, 16);
+  if (titles.length) {
+    y += 4;
+    c.fillStyle = '#ffd23f';
+    drawWrapped(c, `🏆 ${titles.slice(0, 3).join(' · ')}`, y, 16);
+  }
+  return canvas;
+}
+
+/** 가운데 정렬 텍스트를 카드 폭에 맞춰 줄바꿈해서 그린다. ' · ' → 띄어쓰기 순으로 끊는다. 다음 줄 y 를 돌려준다. */
+function drawWrapped(c: CanvasRenderingContext2D, text: string, y: number, lineH: number): number {
+  const maxW = CW - 16;
+  for (const line of wrapLines(c, text, maxW)) {
+    c.fillText(line, CW / 2, y, maxW);
+    y += lineH;
+  }
+  return y;
+}
+
+function wrapLines(c: CanvasRenderingContext2D, text: string, maxW: number): string[] {
+  if (c.measureText(text).width <= maxW) return [text];
+  for (const sep of [' · ', ' ']) {
+    const parts = text.split(sep);
+    if (parts.length < 2) continue;
+    const lines: string[] = [];
+    let cur = '';
+    for (const part of parts) {
+      const next = cur ? cur + sep + part : part;
+      if (cur && c.measureText(next).width > maxW) {
+        lines.push(cur);
+        cur = part;
+      } else cur = next;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  return [text];
 }
 
 export async function shareCard(canvas: HTMLCanvasElement, text: string): Promise<'shared' | 'downloaded' | 'cancelled'> {

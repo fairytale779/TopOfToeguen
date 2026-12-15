@@ -17,7 +17,9 @@ export class BootScene extends Phaser.Scene {
   create(): void {
     SaveSystem.load();
     generateSprites(this);
-    void ApiClient.flush();
+    const prof = SaveSystem.profile;
+    if (prof) ApiClient.ensureRegistered(prof.playerId, prof.nickname);
+    else void ApiClient.flush();
     // 픽셀 폰트가 준비된 뒤 텍스트를 그려야 글꼴이 섞이지 않음 (최대 2.5초 대기)
     const fonts = document.fonts
       ? Promise.all([document.fonts.load('12px "Galmuri11"', '가A1'), document.fonts.load('12px "Galmuri11 Bold"', '가A1')])

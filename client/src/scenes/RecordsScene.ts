@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { BALANCE } from '../config/balance';
-import { FEATURE_LEADERBOARD } from '../config/features';
 import { ACHIEVEMENTS } from '../data/registry';
 import { ApiClient } from '../systems/ApiClient';
 import { SaveSystem } from '../systems/SaveSystem';
@@ -56,7 +55,6 @@ export class RecordsScene extends Phaser.Scene {
 
     const pending = ApiClient.pending;
     txt(this, W / 2, H - 45, pending ? `서버 전송 대기 ${pending}건 (온라인 시 자동 전송)` : '기록이 서버와 동기화됨', 6, INK.dim);
-    if (FEATURE_LEADERBOARD) txt(this, W / 2, H - 38, '랭킹 (준비 중)', 6, INK.dim);
 
     const bw = p ? (cw - 6) / 2 : cw;
     if (p) {

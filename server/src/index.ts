@@ -6,7 +6,7 @@
  * POST  /api/runs                  한 판 결과 저장
  * GET   /api/players/:id/summary   내 최고 기록·업적
  * POST  /api/achievements          업적 해금 동기화 { playerId, achievements: [{id, unlockedAt}] }
- * GET   /api/leaderboard?type=floor|time   (2차, FEATURE_LEADERBOARD=false 면 404)
+ * GET   /api/leaderboard?playerId=   랭킹 상위 50 + 내 순위. 층수↓ → 시간↑ (FEATURE_LEADERBOARD=false 면 404)
  */
 
 export interface Env {
@@ -22,8 +22,23 @@ const BANNED = ['씨발', '시발', 'ㅅㅂ', '병신', 'ㅂㅅ', '개새', '좆
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ACH_RE = /^[a-z0-9-]{1,40}$/;
 const MAX_FLOOR = 1000;
+const LEADERBOARD_SIZE = 50;
+/** 시간 기록이 없는 옛 판은 같은 층에서 맨 뒤로 */
+const NO_TIME_MS = 86_400_000;
 /** 층당 최소 소요 시간 — 이보다 빠른 클리어는 비정상으로 거부 (TEMP: 기획 확정 필요) */
 const TEMP_MIN_MS_PER_FLOOR = 800;
+
+/**
+ * 점수 — 클라이언트 값은 믿지 않고 서버에서 다시 계산한다.
+ * TBD: 기획 확정 필요 — client/src/config/balance.ts TEMP_SCORE 와 같은 값으로 맞출 것
+ */
+const TEMP_SCORE = { PER_FLOOR: 100, PER_MINIGAME_WIN: 50, CLEAR_BONUS: 2000, PAR_SEC: 600, TIME_BONUS_PER_SEC: 5 };
+function computeScore(maxFloor: number, minigameWins: number, clearTimeMs: number | null): number {
+  const S = TEMP_SCORE;
+  let v = maxFloor * S.PER_FLOOR + minigameWins * S.PER_MINIGAME_WIN;
+  if (clearTimeMs !== null) v += S.CLEAR_BONUS + Math.max(0, Math.floor(S.PAR_SEC - clearTimeMs / 1000)) * S.TIME_BONUS_PER_SEC;
+  return v;
+}
 
 function validNickname(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
@@ -98,7 +113,7 @@ async function handle(req: Request, env: Env): Promise<Response> {
     const nick = validNickname(b.nickname);
     if (!nick) return bad(env, 'invalid nickname');
     if (rateLimited(`p:${b.id}`, LIMIT_PER_PLAYER)) return bad(env, 'too many requests', 429);
-    await env.DB.prepare('INSERT INTO players (id, nickname, created_at) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING')
+    await env.DB.prepare('INSERT INTO players (id, nickname, created_at) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET nickname = excluded.nickname')
       .bind(b.id, nick, Date.now())
       .run();
     return json(env, { ok: true });
@@ -127,7 +142,7 @@ async function handle(req: Request, env: Env): Promise<Response> {
     if (!player) return bad(env, 'player not found', 404);
     const stats = await env.DB.prepare(
       `SELECT COUNT(*) AS plays, MAX(max_floor) AS best_floor, MIN(clear_time_ms) AS best_clear_ms,
-              SUM(minigame_wins) AS minigame_wins, MAX(played_at) AS last_played_at, AVG(duration_ms) AS avg_duration_ms
+              SUM(minigame_wins) AS minigame_wins, MAX(score) AS best_score, MAX(played_at) AS last_played_at, AVG(duration_ms) AS avg_duration_ms
          FROM runs WHERE player_id = ?`,
     )
       .bind(id)
@@ -163,9 +178,9 @@ async function handle(req: Request, env: Env): Promise<Response> {
     const playedAt = isInt(b.playedAt, now - 30 * 24 * 3600_000, now + 60_000) ? b.playedAt : now;
     if (!(await playerExists(env, b.playerId))) return bad(env, 'player not found', 409);
     await env.DB.prepare(
-      'INSERT INTO runs (player_id, max_floor, clear_time_ms, minigame_wins, falls, duration_ms, played_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO runs (player_id, max_floor, clear_time_ms, minigame_wins, falls, duration_ms, played_at, score) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
     )
-      .bind(b.playerId, b.maxFloor, clear, b.minigameWins, b.falls, duration, playedAt)
+      .bind(b.playerId, b.maxFloor, clear, b.minigameWins, b.falls, duration, playedAt, computeScore(b.maxFloor, b.minigameWins, clear))
       .run();
     return json(env, { ok: true });
   }
@@ -191,18 +206,42 @@ async function handle(req: Request, env: Env): Promise<Response> {
     return json(env, { ok: true, count: stmts.length });
   }
 
-  // GET /api/leaderboard (2차, 기본 OFF)
+  // GET /api/leaderboard?playerId=
+  // 순위: 최고 도달 층 높은 순 → 같은 층이면 걸린 시간 짧은 순 (2026-12-15 결정)
+  // 시간 = 클리어했으면 클리어 시간, 아니면 그 판 플레이 시간
   if (req.method === 'GET' && path === '/api/leaderboard') {
     if (env.FEATURE_LEADERBOARD !== 'true') return bad(env, 'not found', 404);
-    const type = url.searchParams.get('type') === 'time' ? 'time' : 'floor';
-    const sql =
-      type === 'time'
-        ? `SELECT p.nickname, MIN(r.clear_time_ms) AS value FROM runs r JOIN players p ON p.id = r.player_id
-             WHERE r.clear_time_ms IS NOT NULL GROUP BY r.player_id ORDER BY value ASC LIMIT 50`
-        : `SELECT p.nickname, MAX(r.max_floor) AS value FROM runs r JOIN players p ON p.id = r.player_id
-             GROUP BY r.player_id ORDER BY value DESC LIMIT 50`;
-    const rows = await env.DB.prepare(sql).all();
-    return json(env, { type, rows: rows.results });
+    // 플레이어별 가장 좋은 판 1개
+    const best = `SELECT player_id, floor, t FROM (
+        SELECT player_id, max_floor AS floor, COALESCE(clear_time_ms, duration_ms, ${NO_TIME_MS}) AS t,
+               ROW_NUMBER() OVER (PARTITION BY player_id ORDER BY max_floor DESC, COALESCE(clear_time_ms, duration_ms, ${NO_TIME_MS}) ASC) AS rn
+          FROM runs) WHERE rn = 1`;
+    const rows = await env.DB.prepare(
+      `SELECT p.id AS id, p.nickname AS nickname, b.floor AS floor, b.t AS t FROM (${best}) b JOIN players p ON p.id = b.player_id
+         ORDER BY b.floor DESC, b.t ASC, p.created_at ASC LIMIT ${LEADERBOARD_SIZE}`,
+    ).all<{ id: string; nickname: string; floor: number; t: number }>();
+    const total = await env.DB.prepare(`SELECT COUNT(*) AS n FROM (${best})`).first<{ n: number }>();
+    const me = url.searchParams.get('playerId');
+    let mine: { rank: number; floor: number; timeMs: number | null } | null = null;
+    if (me && UUID_RE.test(me)) {
+      const v = await env.DB.prepare(`SELECT floor, t FROM (${best}) WHERE player_id = ?`).bind(me).first<{ floor: number; t: number }>();
+      if (v) {
+        const ahead = await env.DB.prepare(`SELECT COUNT(*) AS n FROM (${best}) WHERE floor > ? OR (floor = ? AND t < ?)`)
+          .bind(v.floor, v.floor, v.t)
+          .first<{ n: number }>();
+        mine = { rank: (ahead?.n ?? 0) + 1, floor: v.floor, timeMs: v.t >= NO_TIME_MS ? null : v.t };
+      }
+    }
+    // 다른 사람의 playerId 는 내려보내지 않는다. 층·시간 모두 같으면 같은 순위
+    let rank = 0;
+    let prev = '';
+    const list = rows.results.map((r, i) => {
+      const key = `${r.floor}:${r.t}`;
+      if (key !== prev) rank = i + 1;
+      prev = key;
+      return { rank, nickname: r.nickname, floor: r.floor, timeMs: r.t >= NO_TIME_MS ? null : r.t, isMe: r.id === me };
+    });
+    return json(env, { total: total?.n ?? 0, rows: list, me: mine });
   }
 
   return bad(env, 'not found', 404);
